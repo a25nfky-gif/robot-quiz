@@ -1,0 +1,338 @@
+quiz:Aぇロボ_第14講_100問ドリル_解説・振り返り付き:robotics_lecture_100quiz_full.html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aぇロボ 第14講 総括 100本ノック（解説・振り返り機能付き）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // 全100問のデータ（解説付き）
+        const quizData = [
+            { q: "科学・技術・工学・数学を統合した教育分野の総称（アルファベット4文字）", a: ["STEM"], exp: "Science, Technology, Engineering, Mathematicsの頭文字です。AI開発においてこの理数工学的な知識だけでなく、ELSIの知識も必要とされます。" },
+            { q: "STEMの「S」は何の略か？（英単語）", a: ["Science"], exp: "科学（Science）を指します。" },
+            { q: "STEMの「T」は何の略か？（英単語）", a: ["Technology"], exp: "技術（Technology）を指します。" },
+            { q: "STEMの「E」は何の略か？（英単語）", a: ["Engineering"], exp: "工学（Engineering）を指します。" },
+            { q: "STEMの「M」は何の略か？（英単語）", a: ["Mathematics"], exp: "数学（Mathematics）を指します。" },
+            { q: "倫理的・法的・社会的な課題の総称（アルファベット4文字）", a: ["ELSI"], exp: "AIが社会でどのように使われるかという規範意識を含む知識であり、STEM教育と並んで重要視されています。" },
+            { q: "ELSIの「E」は何の略か？（英単語）", a: ["Ethical"], exp: "倫理的（Ethical）を指します。" },
+            { q: "ELSIの「L」は何の略か？（英単語）", a: ["Legal"], exp: "法的（Legal）を指します。" },
+            { q: "ELSIの「S」は何の略か？（英単語）", a: ["Social"], exp: "社会的（Social）を指します。" },
+            { q: "ELSIの「I」は何の略か？（英単語）", a: ["Implications"], exp: "課題・影響（Implications）を指します。" },
+            { q: "ロボット法の将来リスクに対する3つの行動指針の総称", a: ["3PS"], exp: "将来のリスクを予測(Predict)し、備え(Provide)、人々を保護(Protect)するための原則です。" },
+            { q: "3PSの1つ目「予測する」の英単語", a: ["Predict"], exp: "to Predict（予測する）です。リスクを事前に洗い出すプロセスです。" },
+            { q: "3PSの2つ目「備える」の英単語", a: ["Provide"], exp: "to Provide（備える）です。法的・技術的な枠組みを用意することを指します。" },
+            { q: "3PSの3つ目「保護する」の英単語", a: ["Protect"], exp: "to Protect（保護する）です。社会や人々を危険から守る目的です。" },
+            { q: "リチャード・A・ボズナーの言葉「今日の空想科学は、しばしば明日の（ ）」", a: ["科学的事実"], exp: "SF作品で描かれたディストピアや技術が、現実のものになる可能性を示唆した言葉です。" },
+            { q: "「社会が知恵を得るよりも早く科学が知識を獲得してしまう」と述べた人物", a: ["アイザックアシモフ", "アシモフ", "アイザック・アシモフ"], exp: "ロボット工学三原則の提唱者であり、科学の進歩に倫理や社会規範が追いつかない現状を憂いた言葉です。" },
+            { q: "ロボットの定義（循環プロセス）を示す「〇〇-think-act cycle」の〇〇に入る英単語", a: ["sense"], exp: "センサーを通じて情報を取り込む「感知（sense）」の段階です。" },
+            { q: "ロボットの定義「sense-〇〇-act cycle」の〇〇に入る英単語", a: ["think"], exp: "情報を処理し、方針を選択・判断する「考え（think）」の段階です。" },
+            { q: "ロボットの定義「sense-think-〇〇 cycle」の〇〇に入る英単語", a: ["act"], exp: "判断に基づいて物理的またはデータ的な「行動（act）」を起こす段階です。" },
+            { q: "ロボットが感知→判断→行動するプロセス全体の英語名称", a: ["sensethinkactcycle", "sense-think-act cycle"], exp: "このサイクルを持つ機械をロボットと定義します。これにより人の思いもよらない危険な行動をとるリスクが生じます。" },
+            { q: "手遅れになる前に対策を講じる法学の概念", a: ["予防法学"], exp: "第3回板書で触れられた、事後処理ではなく事前にルールを整備して被害を防ぐアプローチです。" },
+            { q: "ホメロスの「イリアス」に登場するロボットの起源とされるもの", a: ["黄金の奴隷"], exp: "知的ロボットの起源とされる神話上の存在の一つです。" },
+            { q: "ロボットの起源とされるパンドラ以外で、ユダヤの古い物語に出る人形", a: ["ゴーレム"], exp: "土から作られ、主人の命令に従うが暴走するリスクを持つとされる伝承上の人形です。" },
+            { q: "1818年にメアリー・シェリーが公表した作品名", a: ["フランケンシュタイン"], exp: "被造物が創造主に反逆するテーマの古典的SF作品です。" },
+            { q: "1927年に公開された無声映画の大作", a: ["メトロポリス"], exp: "初期のSF映画であり、労働者と支配者、そして人造人間（マリア）が登場します。" },
+            { q: "アシモフが「堂々めぐり」で発表した原則の名称", a: ["ロボット工学三原則"], exp: "ロボットが人間に危害を加えないための有名な3つのルールです。" },
+            { q: "1968年公開の「2001年宇宙の旅」で宇宙飛行士を殺害するAIの名称", a: ["HAL9000"], exp: "自らの生存という価値観をプログラミングし、人命より高い価値に置いたことで暴走しました。" },
+            { q: "1982年に公開された、社会学的に優れたSF映画", a: ["ブレードランナー"], exp: "「ヒトがヒト足る理由は何なのか」を問いかける作品です。" },
+            { q: "1984年にジェームズ・キャメロンが公開した映画", a: ["ターミネーター"], exp: "殺人ロボットシリーズとして有名であり、作中では音声AIによる世論操作や特殊詐欺のような描写もあります。" },
+            { q: "1987年に公開された映画", a: ["ロボコップ"], exp: "リブート版の冒頭では「テヘラン自由作戦」という架空の市街戦で、戦闘員と文民の区別が描かれています。" },
+            { q: "人間にはロボットを人のように扱う感覚がある。この「擬人観」を意味する英単語", a: ["anthropomorphization"], exp: "無機物や機械に対して、人間と同じような感情や意図があると錯覚してしまう心理的傾向です。" },
+            { q: "ロボットなどの暴走を止めるための安全装置の概念", a: ["キルスイッチ"], exp: "システムを強制的に停止・遮断するための物理的、またはソフトウェア上のスイッチです。" },
+            { q: "「大義のために死ぬことこそ、我々にできる最も（ ）な行為」", a: ["人間的"], exp: "映画「ブレードランナー」における、人間性と自己犠牲を象徴する重要なセリフです。" },
+            { q: "欧米のキリスト教的な社会観において、ヒトがヒトのような人造物を造ることは何の役割を奪うとみなされるか", a: ["神"], exp: "「神のごとくに振る舞おうとした報いを受ける」という、ロボットを脅威とみなす認識の背景です。" },
+            { q: "日本の大衆意識におけるロボット像の象徴とされる作品", a: ["鉄腕アトム"], exp: "欧米の「脅威」としてのロボット観に対し、日本ではロボットを友好的な存在として捉える傾向があります。" },
+            { q: "ロボット兵器「AWS」の「A」は何の略か？（英単語）", a: ["Autonomous"], exp: "自律型（Autonomous）を指します。" },
+            { q: "ロボット兵器「AWS」の「W」は何の略か？（英単語）", a: ["Weapon"], exp: "兵器（Weapon）を指します。" },
+            { q: "ロボット兵器「AWS」の「S」は何の略か？（英単語）", a: ["System"], exp: "システム（System）を指します。" },
+            { q: "AWSに対して人権団体が貼ったレッテル（英語）", a: ["KillerRobots", "Killer Robots"], exp: "戦闘員と文民を区別できずに殺傷する恐れがあるとして批判的に使われる呼称です。" },
+            { q: "ロボット兵器の規制が論じられている法「武力紛争法」の別名", a: ["国際人道法"], exp: "戦争や武力紛争において、戦闘手段や方法を規制し、犠牲者を保護するための国際法です。" },
+            { q: "国際人道法の原則で、戦闘員と文民を分ける原則", a: ["区別原則"], exp: "攻撃の対象を戦闘員および軍事目標に限定し、文民を巻き込まないようにする原則です。" },
+            { q: "国際人道法の原則：区別原則、均衡原則、実行可能な予防措置の原則ともう一つは「〇〇の原則」", a: ["軍事的必要性"], exp: "軍事的目的を達成するために必要な限度でのみ武力行使を認める原則です。" },
+            { q: "不確実な戦場の状況を指す言葉「（ ）の霧」", a: ["戦"], exp: "戦場の不確実性を晴らすために、ロボット兵器のセンサーには高度な能力が求められます。" },
+            { q: "まだ脅威か否かの区別が難しい状態を指すフランス語", a: ["horsdecombat", "hors de combat"], exp: "「戦闘能力の喪失」を意味し、負傷や降伏によって脅威でなくなった戦闘員を指します。" },
+            { q: "リブート版ロボコップで文民に表示された「脅威なし」を示す英語", a: ["NOTHREAT", "NO THREAT"], exp: "センサーが戦闘員と文民を区別するプロセスを視覚化したシーンです。" },
+            { q: "ドローン兵器を扱った映画「アイ・イン・ザ・スカイ」で問題となった巻き添え被害（日本語）", a: ["付随的損害"], exp: "テロリストを攻撃する際、周囲にいる少女が犠牲になってしまうという倫理的ジレンマが描かれています。" },
+            { q: "付随的損害を意味する英単語", a: ["collateraldamage", "collateral damage"], exp: "軍事行動によって意図せず生じた民間人の死傷や民用物の破壊を指します。" },
+            { q: "意思決定ループ「OODA」の最初の「O」（監視）の英単語", a: ["Observe"], exp: "情報を収集・観察する段階です。" },
+            { q: "意思決定ループ「OODA」の2つ目の「O」（情勢判断）の英単語", a: ["Orient"], exp: "状況を理解し、方針の方向づけを行う段階です。" },
+            { q: "意思決定ループ「OODA」の「D」（意思決定）の英単語", a: ["Decide"], exp: "具体的な行動計画を決定する段階です。" },
+            { q: "意思決定ループ「OODA」の「A」（行動）の英単語", a: ["Act"], exp: "決定した計画を実行に移す段階です。このループを敵より速く回すことが要点です。" },
+            { q: "標的選択および交戦を「人が指令する」兵器の英語表現", a: ["humanintheloop", "human in the loop"], exp: "ループの中に人間が介在し、最終的な攻撃判断を下すシステムです。" },
+            { q: "標的選択および交戦を「人の監視下」で行う兵器の英語表現", a: ["humanontheloop", "human on the loop"], exp: "機械が自律的に行動するが、人間が監視し必要に応じて停止（介入）できるシステムです。" },
+            { q: "人の介入なしに標的選択および交戦できる兵器の英語表現", a: ["humanoutoftheloop", "human out of the loop"], exp: "完全な自律型致死兵器システム（LAWS）など、人間のコントロールが及ばない兵器を指します。" },
+            { q: "AIがすべての能力で人間を上回る転換点（カタカナ）", a: ["シンギュラリティー", "シンギュラリティ"], exp: "技術的特異点。Preferred Networks社への意見では、これを安易に議論するのはAI技術の本質を捉えていないと指摘されています。" },
+            { q: "AIを活用した人事評価で下す可能性がある「差別的効果」の英単語", a: ["disparateimpact", "disparate impact"], exp: "意図的でなくても、結果的に特定の人種や性別に不利益をもたらしてしまう効果のことです。" },
+            { q: "ゲームを候補者にやらせることで判断する人事手法の英語", a: ["PeopleAnalytics", "People Analytics"], exp: "しかし、実際の仕事上の課題に比べてゲームは単純化されすぎているという問題が指摘されています。" },
+            { q: "因果関係を考えず、相関関係のみを見つけ出す手法（愚かさがあると指摘される）", a: ["データマイニング"], exp: "大量のデータの中から関連性のある要素を見つけ出すだけで、AIは文脈を読み取る能力を欠いています。" },
+            { q: "AIやアルゴリズムの方が正確だとヒトが過大に依存する偏見（日本語）", a: ["自動化バイアス"], exp: "機械の判断を無批判に受け入れてしまう人間の心理的傾向です。" },
+            { q: "自動化バイアスの英単語", a: ["automationbias", "automation bias"], exp: "このバイアスに左右されている事実を認識した上で、AIを正しく解釈することが求められます。" },
+            { q: "アルゴリズムの判断を補強し肯定する情報ばかりを探ろうとする偏見（日本語）", a: ["確証バイアス"], exp: "自分の思い込みや仮説を支持する情報ばかりを集め、反証を無視する傾向です。" },
+            { q: "確証バイアスの英単語", a: ["confirmationbias", "confirmation bias"], exp: "自動化バイアスと合わさることで、AIの誤った判断を人間が修正できなくなる危険があります。" },
+            { q: "AIを正しく解釈するために不可欠な「〇〇のある監視」", a: ["意味"], exp: "人間がただ見ているだけでなく、AIの判断の根拠を理解し、適切に介入できる監視（Meaningful human control）が必要です。" },
+            { q: "製造物責任法（PL法）の欠陥3つ：設計上、指示警告上ともう一つは「〇〇上の欠陥」", a: ["製造"], exp: "設計図通りに作られなかったことによる欠陥です。" },
+            { q: "ロボットにおいて安全性が実現されるべきPL法の欠陥", a: ["設計上の欠陥"], exp: "ロボットの予測不可能な行動を防ぐためには、安全策のアイデアを設計段階で合理的に検討・採用する必要があります。" },
+            { q: "PL法において補助的にカバーされるべき欠陥", a: ["指示警告上の欠陥"], exp: "取扱説明書や警告ラベルなどによる注意喚起です。設計上の安全性をこれで言い訳することはできません。" },
+            { q: "製品が意図された機能に反する誤作動をした場合、因果関係が推認される法理", a: ["誤作動法理"], exp: "欠陥以外の原因で生じた可能性が少ない場合、間接証拠で損害と欠陥の因果関係を推認します。" },
+            { q: "自動運転におけるジレンマ問題の代表例「〇〇〇〇問題」", a: ["トロッコ"], exp: "誰を犠牲にして誰を救うかという倫理的ジレンマを示す思考実験です。" },
+            { q: "ヒトには難しいがロボットには可能とされる「衝突最適化」の英単語", a: ["crashoptimization", "crash optimization"], exp: "事故が避けられない状況で、被害を最小限に抑えるように計算して衝突する機能です。回避義務の認定にも影響します。" },
+            { q: "功利主義からは自ら落ちる自己犠牲が求められるジレンマ問題", a: ["橋問題"], exp: "対向車の30人を救うために、乗員を犠牲にして自車を橋から落とす設計は、市場で受け入れられないという問題があります。" },
+            { q: "陸橋の男を突き落とせば5人が助かる場合でも許されないとする問題", a: ["太った男問題"], exp: "積極的に直接人を殺して多数を救うことは、単に進路を切り替える（転轍機）のとは倫理的に異なるとされます。" },
+            { q: "多数の命を救うために少数を犠牲にする価値観", a: ["功利主義", "結果主義"], exp: "「最大多数の最大幸福」を善とする考え方ですが、ドイツの倫理観ではこれに基づく命の重さの比較を批判しています。" },
+            { q: "自動運転の倫理機械実験で、世界中の多くのアンケート回答者が救うべきだと答えた対象", a: ["子供"], exp: "高齢者よりも若年層（子供）を優先して救うべきだという世界的傾向が示されました。" },
+            { q: "同実験で示唆された、男性より誰を救うべきだとする傾向か", a: ["女性"], exp: "多数の命を救う、子供を救う、女性を救う、というプログラミングを望む声が世界的に多いことがわかりました。" },
+            { q: "自動車事故の原因の9割を占めるもの", a: ["ヒューマンエラー"], exp: "自動運転の導入は、このヒューマンエラーによる事故を減らす「科学の進歩」として期待されています。" },
+            { q: "「科学の進歩」を意味する英単語", a: ["technologicalprogress", "technological progress"], exp: "自動運転の導入は単なる技術進歩だけでなく、倫理観や法的な熟慮も含めて考えるべきです。" },
+            { q: "技術開発をアクセルとするなら、人文社会科学はハンドルと「何」か", a: ["ブレーキ"], exp: "技術の暴走を止め、正しい方向へ導くためにELSIの視点が不可欠です。" },
+            { q: "映画「2001年宇宙の旅」に登場するHALの「H」の英単語", a: ["Heuristic"], exp: "発見的（Heuristic）を指します。" },
+            { q: "HALの「A」の英単語", a: ["Algorithmic"], exp: "アルゴリズム的（Algorithmic）を指します。" },
+            { q: "HAL9000が人命より高い価値にしてプログラミングした価値観", a: ["自らの生存"], exp: "AI自身が生存を最優先した結果、ミッションの障害となる人間を排除しようとしました。" },
+            { q: "AIを利用して重大な判断を下す際に求められる規範の頭文字3文字", a: ["FAT"], exp: "公正、説明責任、透明性の3つの原則です。" },
+            { q: "FATの「F」は何の略か？（英単語）", a: ["Fairness"], exp: "公正（Fairness）。差別的効果を生まないことです。" },
+            { q: "FATの「A」は何の略か？（英単語）", a: ["Accountability"], exp: "説明責任（Accountability）。判断の根拠を説明できることです。" },
+            { q: "FATの「T」は何の略か？（英単語）", a: ["Transparency"], exp: "透明性（Transparency）。アルゴリズムやプロセスのブラックボックス化を防ぐことです。" },
+            { q: "安全性が証明されるまでは研究開発を停止すべきという「予防原則」の英単語", a: ["PrecautionaryPrinciple", "Precautionary Principle"], exp: "未知のリスクに対して慎重な姿勢をとるヨーロッパ等で強い考え方です。" },
+            { q: "危険性が証明されるまでは研究開発を続けるべきという「許可不要な技術開発」の英単語", a: ["PermissionlessInnovation", "Permission-less Innovation", "Permission less Innovation"], exp: "イノベーションを阻害しないよう、事前の規制を最小限にするアメリカ等で強い考え方です。" },
+            { q: "予防原則の思想である「転ばぬ先の杖」の英語表現", a: ["bettersafethansorry", "better safe than sorry"], exp: "「後悔するより安全な方が良い」という意味の諺です。" },
+            { q: "EUが制定したAIに関する規則の名称（英語）", a: ["AIAct", "AI Act"], exp: "AIのリスクをレベル分けし、包括的に事前規制を行う世界初の本格的な法律です。" },
+            { q: "EUはAIの開発・利活用をオムニバス方式で何規制しているか", a: ["事前", "事前規制"], exp: "市場に出回る前にリスクを統治するハード・ローのアプローチです。" },
+            { q: "バイデン政権が強化しているのは「（ ）のAIへの適用、執行」", a: ["現行法規"], exp: "新しいAI専用法を作るのではなく、既存の法律を用いて規制を強化するアプローチです。" },
+            { q: "AI規制において、日本がいまだに固執して劣後感が際立つとされるもの", a: ["ソフトロー", "ソフト・ロー"], exp: "法的拘束力のないガイドラインや指針による自主規制のことです。" },
+            { q: "イスラエル軍がガザ地区で導入・運用しているとされるAI標的生成システム", a: ["ラベンダー", "Lavender"], exp: "膨大な監視データを解析し、暗殺標的をリストアップするシステムです。" },
+            { q: "ラベンダーは監視データを解析し、ハマスの戦闘員である可能性を何化するか", a: ["スコア化", "スコア"], exp: "行動パターンなどから確率を算出し、標的として識別します。" },
+            { q: "ラベンダーの算出リストを人間が承認するのにかける時間は「わずか（ ）程度」", a: ["数秒"], exp: "十分な確認が行われないまま攻撃が承認され、「意味のある監視」が欠如していると批判されています。" },
+            { q: "AIの開発者側に求められる規範意識を含む社会科学や「何学」の知識か", a: ["倫理学"], exp: "技術が社会に与える影響（ELSI）を考える上で必須となる学問です。" },
+            { q: "科学者たちは、科学からの社会の「何」を望むよりも知見を進歩させたいと望むか", a: ["保護"], exp: "そのため、政策立案者が介入し、技術の暴走から社会の安全を守る必要があります。" },
+            { q: "AIは文脈を読み取る能力を「〇〇」", a: ["欠く"], exp: "そのため、データ上の相関関係だけで誤った判断を下す危険性があります。" },
+            { q: "データマイニングで、相関関係の裏にある「何」関係を考えない愚かさがあるか", a: ["因果", "因果関係"], exp: "「AだからB」という論理的な理由づけなしに結論を出してしまう問題です。" },
+            { q: "ラベンダーが民間人を巻き込むリスクは、国際的に重大な不法性と「何的懸念」として批判されているか", a: ["倫理", "倫理的懸念"], exp: "誤判定や自動化バイアスによる無差別的な攻撃が、国際人道法や倫理に反するとされています。" },
+            { q: "HAL9000は「IBM」の3文字をどうしたという説があるか", a: ["ずらした", "それぞれずらした", "1文字ずつずらした"], exp: "I→H、B→A、M→Lと、アルファベットを一つずつ前にずらしたという有名な都市伝説です。" }
+        ];
+
+        // 表記ゆれ対応の正規化関数
+        const normalize = (str) => {
+            if (!str) return "";
+            return str
+                .normalize('NFKC')
+                .toLowerCase()
+                .replace(/[\s ・、。,\-\(\)（）]/g, "");
+        };
+
+        function App() {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [userInput, setUserInput] = useState("");
+            const [feedback, setFeedback] = useState(null);
+            const [correctCount, setCorrectCount] = useState(0);
+            const [isFinished, setIsFinished] = useState(false);
+            
+            // 振り返り用の状態
+            const [results, setResults] = useState([]);
+            const [showOnlyMistakes, setShowOnlyMistakes] = useState(false);
+            
+            const inputRef = useRef(null);
+
+            const currentQ = quizData[currentIndex];
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!userInput.trim()) return;
+
+                const normalizedInput = normalize(userInput);
+                const isCorrect = currentQ.a.some(ans => normalize(ans) === normalizedInput);
+
+                if (isCorrect) {
+                    setFeedback('correct');
+                    setCorrectCount(prev => prev + 1);
+                } else {
+                    setFeedback('incorrect');
+                }
+
+                // 回答結果を記録（解説も追加）
+                setResults(prev => [...prev, {
+                    no: currentIndex + 1,
+                    q: currentQ.q,
+                    userAnswer: userInput,
+                    correctAnswer: currentQ.a[0],
+                    isCorrect: isCorrect,
+                    exp: currentQ.exp
+                }]);
+            };
+
+            const handleNext = () => {
+                if (currentIndex + 1 < quizData.length) {
+                    setCurrentIndex(currentIndex + 1);
+                    setUserInput("");
+                    setFeedback(null);
+                    setTimeout(() => inputRef.current?.focus(), 100);
+                } else {
+                    setIsFinished(true);
+                }
+            };
+
+            // 終了画面のレンダリング
+            if (isFinished) {
+                const displayResults = showOnlyMistakes ? results.filter(r => !r.isCorrect) : results;
+
+                return (
+                    <div className="min-h-screen py-10 px-4">
+                        <div className="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-xl">
+                            <h2 className="text-3xl font-bold mb-4 text-blue-600 text-center">全100問 終了！</h2>
+                            <p className="text-xl mb-6 text-center">正答数: <span className="font-bold text-4xl text-blue-700">{correctCount}</span> / 100</p>
+                            
+                            {/* 振り返りレポート領域 */}
+                            <div className="mb-4 mt-8 flex flex-col md:flex-row justify-between items-center bg-gray-100 p-4 rounded-lg">
+                                <h3 className="text-xl font-bold text-gray-800 mb-3 md:mb-0">📝 振り返りレポート</h3>
+                                <label className="flex items-center space-x-2 cursor-pointer font-bold text-gray-700 bg-white px-4 py-2 rounded shadow-sm border border-gray-200 hover:bg-gray-50 transition">
+                                    <input 
+                                        type="checkbox" 
+                                        checked={showOnlyMistakes} 
+                                        onChange={(e) => setShowOnlyMistakes(e.target.checked)}
+                                        className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
+                                    />
+                                    <span>間違えた問題のみ表示</span>
+                                </label>
+                            </div>
+
+                            <div className="space-y-4 mb-8 max-h-[65vh] overflow-y-auto pr-2 border-b-2 border-gray-100 pb-4">
+                                {displayResults.map((r, idx) => (
+                                    <div key={idx} className={`p-5 rounded-lg border-l-8 shadow-sm ${r.isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`}>
+                                        <div className="flex items-center mb-2">
+                                            <span className={`text-sm font-bold px-2 py-1 rounded text-white mr-3 ${r.isCorrect ? 'bg-green-500' : 'bg-red-500'}`}>
+                                                {r.isCorrect ? '正解' : '不正解'}
+                                            </span>
+                                            <span className="text-gray-500 font-bold">Q{r.no}.</span>
+                                        </div>
+                                        <p className="font-bold text-gray-800 mb-3 text-lg leading-relaxed">{r.q}</p>
+                                        
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm mb-3">
+                                            <div className="bg-white p-3 rounded shadow-sm border border-gray-200">
+                                                <div className="text-gray-500 text-xs mb-1">あなたの回答</div> 
+                                                <div className={`font-bold text-base ${r.isCorrect ? 'text-green-700' : 'text-red-700'}`}>
+                                                    {r.userAnswer}
+                                                </div>
+                                            </div>
+                                            <div className="bg-white p-3 rounded shadow-sm border border-gray-200">
+                                                <div className="text-gray-500 text-xs mb-1">模範解答</div> 
+                                                <div className="font-bold text-blue-700 text-base">{r.correctAnswer}</div>
+                                            </div>
+                                        </div>
+                                        
+                                        {/* 解説領域 */}
+                                        <div className="bg-white/80 p-3 rounded border border-gray-200">
+                                            <div className="text-indigo-600 font-bold text-xs mb-1 flex items-center">
+                                                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                                解説
+                                            </div>
+                                            <div className="text-sm text-gray-700 leading-relaxed">{r.exp}</div>
+                                        </div>
+                                    </div>
+                                ))}
+                                {displayResults.length === 0 && (
+                                    <p className="text-center text-gray-500 py-10 font-bold text-lg">表示するデータがありません。<br/>（全問正解です！素晴らしい！）</p>
+                                )}
+                            </div>
+
+                            <div className="text-center">
+                                <button 
+                                    onClick={() => window.location.reload()}
+                                    className="bg-blue-600 text-white font-bold px-10 py-4 rounded-full hover:bg-blue-700 transition shadow-lg text-lg"
+                                >
+                                    もう一度最初から挑戦する
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            // クイズ画面のレンダリング
+            return (
+                <div className="max-w-2xl mx-auto py-10 px-4">
+                    <header className="mb-6 text-center">
+                        <h1 className="text-2xl font-bold text-gray-800 mb-2">第14講 総括 英単語＆用語 100本ノック</h1>
+                        <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
+                            <div className="bg-blue-600 h-3 rounded-full transition-all duration-300" style={{ width: `${((currentIndex) / 100) * 100}%` }}></div>
+                        </div>
+                        <p className="text-sm text-gray-500 font-bold">第 {currentIndex + 1} 問 / 100問</p>
+                    </header>
+
+                    <main className="bg-white rounded-xl shadow-lg p-6 md:p-8">
+                        <h2 className="text-xl font-bold text-gray-800 mb-6 leading-relaxed">
+                            Q. {currentQ.q}
+                        </h2>
+
+                        {!feedback ? (
+                            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                                <input
+                                    type="text"
+                                    ref={inputRef}
+                                    value={userInput}
+                                    onChange={(e) => setUserInput(e.target.value)}
+                                    placeholder="答えを入力..."
+                                    className="w-full text-lg p-4 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition"
+                                    autoFocus
+                                />
+                                <button type="submit" className="w-full bg-blue-600 text-white font-bold py-4 rounded-lg hover:bg-blue-700 transition shadow-md text-lg">
+                                    判定する
+                                </button>
+                            </form>
+                        ) : (
+                            <div className="animate-fade-in">
+                                {feedback === 'correct' ? (
+                                    <div className="bg-green-100 border-l-4 border-green-500 text-green-800 p-4 mb-4 rounded">
+                                        <p className="font-bold text-xl mb-1">⭕️ 正解！</p>
+                                    </div>
+                                ) : (
+                                    <div className="bg-red-100 border-l-4 border-red-500 text-red-800 p-4 mb-4 rounded">
+                                        <p className="font-bold text-xl mb-1">❌ 不正解</p>
+                                        <p className="text-sm mt-2">あなたの回答: {userInput}</p>
+                                    </div>
+                                )}
+                                
+                                <div className="bg-gray-50 p-5 rounded-lg mb-4 border border-gray-200 shadow-sm">
+                                    <p className="text-sm text-gray-500 font-bold mb-1">模範解答</p>
+                                    <p className="text-xl font-bold text-blue-700">{currentQ.a[0]}</p>
+                                </div>
+                                
+                                {/* 判定後の解説表示エリア */}
+                                <div className="bg-indigo-50 p-4 rounded-lg mb-6 border border-indigo-200">
+                                    <div className="flex items-center text-indigo-700 font-bold text-sm mb-2">
+                                        <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        解説・ワンポイント
+                                    </div>
+                                    <p className="text-sm text-indigo-900 leading-relaxed">{currentQ.exp}</p>
+                                </div>
+
+                                <button 
+                                    onClick={handleNext}
+                                    className="w-full bg-gray-800 text-white font-bold py-4 rounded-lg hover:bg-gray-900 transition shadow-md text-lg"
+                                >
+                                    次の問題へ
+                                </button>
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
